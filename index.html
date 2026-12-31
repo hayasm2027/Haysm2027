@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0F2436">
+<title>HAYASM Election Monitor</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:#F7F5F0;color:#16283A;line-height:1.45}
+header{background:#0F2436;color:#fff;padding:14px 16px}
+header b{font-size:20px}header small{display:block;color:#F2B54A}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px}
+main{max-width:760px;margin:auto;padding:0 14px 60px}
+.card{background:#fff;border-top:4px solid #E8A33D;border-radius:8px;padding:14px;margin:12px 0}
+h2{font-size:19px;margin:0 0 8px}
+input,select,textarea,button{font:inherit;padding:11px;border-radius:8px;border:1px solid #B9B3A5;background:#fff;color:inherit}
+input,select,textarea{width:100%;margin:5px 0}
+input[type=checkbox]{width:auto;margin-right:8px}
+button{background:#1E6B50;color:#fff;border:0;cursor:pointer}
+button.alt{background:#E6E1D5;color:#16283A}button.bad{background:#A33A2A}
+.note{background:#FFF0CF;padding:9px 16px;font-size:14px}
+.muted{color:#5B6775;font-size:14px}
+.bar{height:14px;background:#EAE6DC;border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:#1E6B50}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.item{border-bottom:1px solid #E5E0D4;padding:9px 0}
+.urgent{color:#A33A2A;font-weight:700}
+#toast{position:fixed;left:12px;right:12px;bottom:12px;background:#0F2436;color:#fff;padding:12px;border-radius:8px;display:none}
+</style>
+</head>
+<body>
+<header><b>HAYASM Election Monitor</b><small>Hajiya Aishatu Yakubu Adamu Students Movement</small></header>
+<div class="note">Unofficial agent reports. Only INEC declares election results. <span id="net"></span></div>
+<nav><button class="alt" onclick="go('public')">Live results</button><button class="alt" onclick="go('agent')">Agent</button><button class="alt" onclick="go('admin')">Situation room</button></nav>
+<main id="app">Loading…</main>
+<div id="toast"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
