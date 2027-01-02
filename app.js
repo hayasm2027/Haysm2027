@@ -55,7 +55,7 @@ function homePage() {
   const mine = isAdmin() ? tile('admin', '🛰️', 'Situation room', 'Manage everything') : tile('agent', '🎓', isAgent() ? 'My unit' : 'Become an agent', isAgent() ? 'Send updates and results' : 'Apply as a student agent');
   $('#app').innerHTML = `<section class="hero"><button class="logo" onclick="go('about')" aria-label="About the movement">${emblem('big')}</button>
   <h1>Together we learn,<br>together we lead</h1><p>Students protecting every vote</p></section>
-  <div class="tiles">${tile('public', '📊', 'Live results', 'Every seat, live')}${mine}${tile('about', '🤝', 'Our movement', 'Who we are')}</div>
+  <div class="tiles">${tile('public', '📊', 'Live results', 'Every seat, live')}${mine}${tile('about', '🤝', 'Our movement', 'Who we are')}<div class="tile count"><i>🎓</i><b>20,000+</b><span>Over 20,000 students registered and counting</span></div></div>
   <section class="race"><h2>Why we are here</h2><p>We are students supporting Dr. Yakubu Adamu, Ph.D., APM governorship candidate. At the polling units we watch, record and share what happens, openly and peacefully.</p></section>
   ${session ? '' : `<p class="center"><button class="link" onclick="go('agent')">Agent or coordinator log in</button></p>`}`;
 }
