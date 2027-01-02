@@ -3,73 +3,77 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0F2B48">
+<meta name="theme-color" content="#2E1056">
 <title>HAYASM Student Agents</title>
-<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.json">
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Arial,sans-serif;background:#081627;color:#0F2133;line-height:1.45}
-header{background:linear-gradient(135deg,#0F2B48,#081627);color:#fff;padding:12px 16px 10px;border-bottom:4px solid #F2B54A}
-header b{display:block;font-size:21px;letter-spacing:.3px}header small{display:block;color:#F2B54A;font-weight:600}
-nav{position:sticky;top:0;z-index:5;display:flex;background:#0F2B48}
-nav button{flex:1;background:none;color:#B9C8D8;border:0;border-bottom:3px solid transparent;border-radius:0;font-weight:600;padding:10px 4px}
-nav button.on{color:#fff;border-bottom-color:#F2B54A}
-.note{background:#132F4D;color:#D7E2EE;padding:5px 12px;font-size:12px;text-align:center}
+body{margin:0;font-family:system-ui,-apple-system,Arial,sans-serif;background:#1A0836;color:#22103D;line-height:1.45}
+header{background:linear-gradient(135deg,#2E1056,#1A0836);color:#fff;padding:12px 16px 10px;border-bottom:4px solid #E0A526}
+header b{display:block;font-size:21px;letter-spacing:.3px}header small{display:block;color:#E0A526;font-weight:600}
+nav{position:sticky;top:0;z-index:5;display:flex;background:#2E1056}
+nav button{flex:1;background:none;color:#CFC0E6;border:0;border-bottom:3px solid transparent;border-radius:0;font-weight:600;padding:10px 4px}
+nav button.on{color:#fff;border-bottom-color:#E0A526}
+.note{background:#3B1A66;color:#E7DDF5;padding:5px 12px;font-size:12px;text-align:center}
 main{max-width:860px;margin:auto;padding:12px 12px 60px;min-height:70vh}
 .card,.race{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 8px 24px #0004}
 h2{font-size:19px;margin:0 0 10px}
 input,select,textarea,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #C3CEDA;background:#fff;color:inherit}
 input,select,textarea{width:100%;margin:5px 0}
 input[type=checkbox]{width:auto;margin-right:8px}
-button{background:#11805A;color:#fff;border:0;cursor:pointer}
-button.alt{background:#E8EDF3;color:#0F2133}button.bad{background:#B3362A}
+button{background:#4B1D8F;color:#fff;border:0;cursor:pointer}
+button.alt{background:#E8EDF3;color:#22103D}button.bad{background:#B3362A}
 .muted{color:#5B6B7D;font-size:14px}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0}
-.tabs button{background:#14324F;color:#D7E2EE;border-radius:30px;white-space:nowrap;padding:10px 18px;font-weight:600}
-.tabs button.on{background:#F2B54A;color:#1B1300}
+.tabs button{background:#3B1A66;color:#E7DDF5;border-radius:30px;white-space:nowrap;padding:10px 18px;font-weight:600}
+.tabs button.on{background:#E0A526;color:#1B1300}
 .sample{background:#7A241C;color:#fff;border-radius:10px;padding:9px 12px;margin-top:10px;font-size:14px}
-.live{color:#B9C8D8;font-size:13px;margin:12px 2px 0}
+.live{color:#CFC0E6;font-size:13px;margin:12px 2px 0}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3EE08F;margin-right:6px;animation:pulse 1.6s infinite}
-.dot.off{background:#F2B54A;animation:none}
+.dot.off{background:#E0A526;animation:none}
 @keyframes pulse{50%{opacity:.25}}
 .stats{display:flex;gap:8px;margin-bottom:10px}
 .stats span{flex:1;background:#F1F4F8;border-radius:10px;padding:8px;font-size:12px;color:#5B6B7D}
-.stats b{display:block;font-size:20px;color:#0F2133}
+.stats b{display:block;font-size:20px;color:#22103D}
 .bar{height:8px;background:#E8EDF3;border-radius:4px;overflow:hidden}
-.bar i{display:block;height:100%;background:#F2B54A}
-.chart{display:flex;gap:10px;overflow-x:auto;padding:14px 6px 4px}
-.col{flex:1 0 100px;max-width:160px;display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 auto}
-.face{position:relative;width:84px;height:84px;border-radius:50%;background:#DCE4ED;display:flex;align-items:center;justify-content:center;font-weight:800;color:#48627D;border:3px solid #C3CEDA;overflow:hidden}
+.bar i{display:block;height:100%;background:#E0A526}
+.chart{display:flex;gap:6px;overflow-x:auto;padding:14px 6px 4px}
+.col{flex:1 0 74px;max-width:160px;display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 auto}
+.face{position:relative;width:72px;height:72px;border-radius:50%;background:#DCE4ED;display:flex;align-items:center;justify-content:center;font-weight:800;color:#48627D;border:3px solid #C3CEDA;overflow:hidden}
 .face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.lead .face{border-color:#F2B54A;box-shadow:0 0 0 4px #F2B54A44}
-.party{margin-top:6px;background:#0F2B48;color:#fff;border-radius:20px;padding:2px 12px;font-weight:700;font-size:14px}
+.lead .face{border-color:#E0A526;box-shadow:0 0 0 4px #E0A52644}
+.party{margin-top:6px;background:#2E1056;color:#fff;border-radius:20px;padding:2px 12px;font-weight:700;font-size:14px}
 .col small{height:36px;overflow:hidden;font-size:12px;color:#5B6B7D;margin:4px 0}
 .pole{height:110px;width:46px;margin-top:6px;background:#F1F4F8;border-radius:10px;display:flex;align-items:flex-end;overflow:hidden}
-.pole i{display:block;width:100%;background:linear-gradient(#5A87B5,#2C557F);transition:height .6s}
-.lead .pole i{background:linear-gradient(#FFD27A,#E09A1F)}
+.pole i{display:block;width:100%;background:linear-gradient(#8B55CF,#4B1D8F);transition:height .6s}
+.lead .pole i{background:linear-gradient(#F4CB63,#B9800F)}
 .col b{font-size:21px;margin-top:6px}.col em{font-style:normal;color:#5B6B7D;font-size:13px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-#pane,main>.row,main>p{color:#D7E2EE}#pane .card{color:#0F2133}
+#pane,main>.row,main>p{color:#E7DDF5}#pane .card{color:#22103D}
 .item{border-bottom:1px solid #E8EDF3;padding:9px 0}
 .urgent{color:#B3362A;font-weight:700}
 #q .card{color:#B3362A}
-#toast{position:fixed;left:12px;right:12px;bottom:12px;z-index:9;background:#F2B54A;color:#1B1300;font-weight:600;padding:12px;border-radius:10px;display:none}
+#toast{position:fixed;left:12px;right:12px;bottom:12px;z-index:9;background:#E0A526;color:#1B1300;font-weight:600;padding:12px;border-radius:10px;display:none}
 header{display:flex;gap:10px;align-items:center;cursor:pointer}header b{font-size:19px}header small{font-size:12px}
-.emblem{position:relative;display:inline-block;width:44px;height:44px;flex:none}
-.emblem svg,.emblem img{position:absolute;inset:0;width:100%;height:100%}.emblem img{object-fit:cover;border-radius:50%;background:#fff}
-.emblem.big{width:108px;height:108px}
-.hero{text-align:center;color:#fff;padding:20px 8px 8px}.hero h1{font-size:28px;line-height:1.15;margin:12px 0 4px}.hero p{color:#F2B54A;margin:0;font-weight:600}
+.emblem{width:48px;height:48px;flex:none;border-radius:50%;background:#fff;object-fit:contain;padding:2px}
+.emblem.big{width:200px;height:200px;border:3px solid #E0A526;padding:6px}
+.hero{text-align:center;color:#fff;padding:20px 8px 8px}.hero h1{font-size:28px;line-height:1.15;margin:12px 0 4px}.hero p{color:#E0A526;margin:0;font-weight:600}
 .banner{width:100%;border-radius:16px;margin-top:14px;display:block}
 button.logo{background:none;padding:0;border-radius:50%}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-button.tile{background:#fff;color:#0F2133;text-align:left;border-radius:16px;padding:14px;border-bottom:5px solid #F2B54A}
+button.tile{background:#fff;color:#22103D;text-align:left;border-radius:16px;padding:14px;border-bottom:5px solid #E0A526}
 .tile i{display:block;font-style:normal;font-size:30px}.tile b{display:block}.tile span{font-size:13px;color:#5B6B7D}
 .center{text-align:center}
+.face>img[src*="/party-"]{object-fit:contain;background:#fff;padding:8px}
+.party img{height:22px;width:22px;object-fit:contain;background:#fff;border-radius:50%;margin-right:5px;vertical-align:-6px}
+label .party{display:inline-block;margin:0}
+select.pick{margin-top:12px;font-weight:700}
+button.link{background:none;color:#E0A526;text-decoration:underline}
 </style>
 </head>
 <body>
-<header onclick="go('about')"><span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 57 12v19c0 15-10 25-25 30C17 56 7 46 7 31V12z" fill="#0F2B48" stroke="#F2B54A" stroke-width="3"/><path d="M19 32l9 9 17-19" fill="none" stroke="#F2B54A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><img data-opt alt="" src="logo.png" onerror="this.remove()"></span><div><b>HAYASM Student Agents</b><small>Hajiya Aishatu Yakubu Adamu Students Movement</small></div></header>
-<nav><button data-v="home" onclick="go('home')">Home</button><button data-v="public" onclick="go('public')">Results</button><button data-v="agent" onclick="go('agent')">Agent</button><button data-v="admin" onclick="go('admin')">Room</button></nav>
+<header onclick="go('about')"><img class="emblem" src="logo.png" alt=""><div><b>HAYASM Student Agents</b><small>Together we learn, together we lead</small></div></header>
+<nav></nav>
 <div class="note">Unofficial agent reports. Only INEC declares election results. <span id="net"></span></div>
 <main id="app">Loading…</main>
 <div id="toast"></div>

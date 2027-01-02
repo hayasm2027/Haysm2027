@@ -30,7 +30,13 @@ async function all(table, query = 'select=*') {   // reads past the 1000 row lim
   return out;
 }
 
-function go(v) { view = v; clearInterval(timer); document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); render() }
+const isAdmin = () => !!session && me?.id === session.id && me.role === 'admin';
+const isAgent = () => !!session && me?.id === session.id && me.verified && !!me.unit;
+function navBar() {   // the public, agents and the owner each see their own menu
+  const items = [['home', 'Home'], ['public', 'Results'], ...(isAdmin() ? [['admin', 'Room']] : [['agent', isAgent() ? 'My unit' : 'Join']])];
+  document.querySelector('nav').innerHTML = items.map(([v, n]) => `<button data-v="${v}" class="${v === view ? 'on' : ''}" onclick="go('${v}')">${n}</button>`).join('');
+}
+function go(v) { view = v; clearInterval(timer); navBar(); render() }
 async function render() {
   try {
     if (view === 'home') homePage();
@@ -42,25 +48,30 @@ async function render() {
 }
 
 /* ---------- home and about ---------- */
-const MOVEMENT = 'Hajiya Aishatu Yakubu Adamu Students Movement';
-const emblem = cls => `<span class="emblem ${cls}"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 57 12v19c0 15-10 25-25 30C17 56 7 46 7 31V12z" fill="#0F2B48" stroke="#F2B54A" stroke-width="3"/><path d="M19 32l9 9 17-19" fill="none" stroke="#F2B54A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><img data-opt alt="" src="logo.png"></span>`;
+const MOVEMENT = "Hajiya Aishatu Yakubu Adamu Students' Movement";
+const emblem = cls => `<img class="emblem ${cls}" src="logo.png" alt="HAYASM logo">`;
 const tile = (view, icon, title, text) => `<button class="tile" onclick="go('${view}')"><i>${icon}</i><b>${title}</b><span>${text}</span></button>`;
 function homePage() {
+  const mine = isAdmin() ? tile('admin', '🛰️', 'Situation room', 'Manage everything') : tile('agent', '🎓', isAgent() ? 'My unit' : 'Become an agent', isAgent() ? 'Send updates and results' : 'Apply as a student agent');
   $('#app').innerHTML = `<section class="hero"><button class="logo" onclick="go('about')" aria-label="About the movement">${emblem('big')}</button>
-  <h1>Students protecting every vote</h1><p>${MOVEMENT}</p><img data-opt class="banner" alt="" src="banner.jpg"></section>
-  <div class="tiles">${tile('public', '📊', 'Live results', 'Every seat, every candidate')}${tile('agent', '🎓', 'Student agent', 'Register and report from your unit')}${tile('about', '🤝', 'Our movement', 'Who we are and our pledge')}${tile('admin', '🛰️', 'Situation room', 'For coordinators')}</div>
-  <section class="race"><h2>Why we are here</h2><p>We are students contributing to the success of Dr. Yakubu Adamu and APM in 2027. At the polling units we watch, record and share what happens, openly and peacefully, so that every member sees the same information.</p></section>`;
+  <h1>Together we learn,<br>together we lead</h1><p>Students protecting every vote</p></section>
+  <div class="tiles">${tile('public', '📊', 'Live results', 'Every seat, live')}${mine}${tile('about', '🤝', 'Our movement', 'Who we are')}</div>
+  <section class="race"><h2>Why we are here</h2><p>We are students supporting Dr. Yakubu Adamu, Ph.D., APM governorship candidate. At the polling units we watch, record and share what happens, openly and peacefully.</p></section>
+  ${session ? '' : `<p class="center"><button class="link" onclick="go('agent')">Agent or coordinator log in</button></p>`}`;
 }
 function aboutPage() {
-  $('#app').innerHTML = `<section class="race center">${emblem('big')}<h2>${MOVEMENT}</h2><p>We are a students' movement supporting Dr. Yakubu Adamu and APM in the 2027 elections. We created this platform so our members can follow the election with transparency.</p></section>
-  <section class="race"><h2>Our mission</h2><div class="item"><b>Watch.</b> Students follow what happens at the polling units.</div><div class="item"><b>Protect.</b> We keep an honest record of the votes, with photos of result sheets.</div><div class="item"><b>Share.</b> Members see updates and counts as they come in.</div></section>
-  <section class="race"><h2>The student agent's pledge</h2><p>I will report only what I see. I will stay peaceful, obey the law and election officials, never touch election materials, and never change a figure.</p><button onclick="go('agent')">Join as a student agent</button></section>`;
+  $('#app').innerHTML = `<section class="race center">${emblem('big')}<h2>${MOVEMENT}</h2><p>Together we learn, together we lead. We mobilise students and youths to take part peacefully in the democratic process, and to support the vision of Dr. Yakubu Adamu, Ph.D., APM governorship candidate.</p></section>
+  <section class="race"><h2>Our principles</h2><div class="item">Conduct ourselves peacefully and respectfully.</div><div class="item">Obey all electoral laws and institutional rules.</div><div class="item">No intimidation, harassment or violence.</div><div class="item">Respect differing political opinions.</div><div class="item">Promote unity, peace and issue-based engagement.</div></section>
+  <section class="race"><h2>Contact us</h2><div class="item">Phone: <a href="tel:07040977009">07040977009</a></div><div class="item">WhatsApp: <a href="https://wa.me/2349032070676">09032070676</a></div><div class="item">Email: <a href="mailto:hayasm2027@gmail.com">hayasm2027@gmail.com</a></div><div class="item">Facebook: hayasm facebook page</div></section>
+  <section class="race"><h2>The student agent's pledge</h2><p>I will report only what I see. I will stay peaceful, obey the law and election officials, never touch election materials, and never change a figure.</p></section>`;
 }
 
 /* ---------- public ---------- */
 const SEATS = [['GOV', 'Governor', '2027-02-06'], ['SEN', 'Senate', '2027-01-16'], ['REP', 'House of Reps', '2027-01-16'], ['HOA', 'Assembly', '2027-02-06']];
 let seat = 'SEN', last = null;
-const face = c => `<div class="face">${esc(c.party.slice(0, 3))}${c.photo ? `<img loading="lazy" alt="" src="${esc(CONFIG.url)}/storage/v1/object/public/faces/${esc(c.photo)}">` : ''}</div>`;
+const fileUrl = name => `${CONFIG.url}/storage/v1/object/public/faces/${name}`;
+const partyLogo = party => `<img data-opt loading="lazy" alt="" src="${esc(fileUrl('party-' + party + '.png'))}">`;
+const face = c => `<div class="face">${esc(c.party.slice(0, 3))}${partyLogo(c.party)}${c.photo ? `<img loading="lazy" alt="" src="${esc(CONFIG.url)}/storage/v1/object/public/faces/${esc(c.photo)}">` : ''}</div>`;
 function countdown(date) {
   const days = Math.round((Date.parse(date) - Date.parse(new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' }))) / 864e5);
   const on = new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -74,7 +85,14 @@ function raceCard(r) {
   <div class="stats"><span><b>${total.toLocaleString()}</b>votes counted</span><span><b>${r.reported}/${r.units}</b>units reported</span><span><b>${r.proof}</b>with result sheet</span></div>
   <div class="bar"><i style="width:${done}%"></i></div>
   <div class="chart">${list.map(c => { const pc = total ? Math.round(c.votes * 100 / total) : 0, lead = top && c.votes === top;
-    return `<div class="col${lead ? ' lead' : ''}">${face(c)}<span class="party">${esc(c.party)}</span><small>${esc(c.name)}</small><b>${c.votes.toLocaleString()}</b><em>${pc}%</em><div class="pole"><i style="height:${top ? Math.max(2, c.votes * 100 / top) : 2}%"></i></div></div>` }).join('') || '<p class="muted">Candidates will be listed here.</p>'}</div></section>`;
+    return `<div class="col${lead ? ' lead' : ''}">${face(c)}<span class="party">${partyLogo(c.party)}${esc(c.party)}</span><small>${esc(c.name)}</small><b>${c.votes.toLocaleString()}</b><em>${pc}%</em><div class="pole"><i style="height:${top ? Math.max(2, c.votes * 100 / top) : 2}%"></i></div></div>` }).join('') || '<p class="muted">Candidates will be listed here.</p>'}</div></section>`;
+}
+const chosen = {};
+function seatPicker(races) {
+  if (!races.length) return '';
+  const cur = races.find(r => r.title === chosen[seat]) || races.find(r => /Bauchi (South|Federal)/.test(r.title)) || races[0];
+  return (races.length > 1 ? `<select class="pick" aria-label="Choose seat" onchange="chosen[seat]=this.value;drawPublic()">${races.map(r => `<option${r === cur ? ' selected' : ''}>${esc(r.title)}</option>`).join('')}</select>` : '') +
+    raceCard(cur) + (seat === 'HOA' ? '<p class="live">Where a local government has two Assembly seats, reporting opens once the wards are set.</p>' : '');
 }
 function drawPublic() {
   const { d, old } = last;
@@ -85,7 +103,7 @@ function drawPublic() {
   $('#app').innerHTML = `<div class="tabs">${have.map(s => `<button class="${s[0] === seat ? 'on' : ''}" onclick="seat='${s[0]}';drawPublic()">${s[1]}</button>`).join('')}</div>
   ${d.sample ? '<div class="sample">SAMPLE DATA, for testing only. These are not real candidates or votes.</div>' : ''}
   <p class="live"><span class="${old ? 'dot off' : 'dot'}"></span>${old ? 'Offline. Saved copy from' : 'Live. Updated'} ${esc(new Date(d.time).toLocaleTimeString())} · ${countdown(cur[2])}</p>` +
-  d.races.filter(r => r.kind === seat).map(raceCard).join('') +
+  seatPicker(d.races.filter(r => r.kind === seat)) +
   `<section class="race"><h2>From the polling units</h2>${d.updates.map(u => `<div class="item"><span class="${u.urgent ? 'urgent' : ''}">${u.urgent ? 'URGENT: ' : ''}${esc(u.message)}</span><br><span class="muted">${esc(u.unit)}, ${esc(u.ward)}, ${esc(u.lga)} · ${new Date(u.created_at).toLocaleTimeString()}</span></div>`).join('') || '<p class="muted">Updates will appear here on election day.</p>'}</section>`;
   if (x) document.querySelectorAll('.chart').forEach((c, i) => c.scrollLeft = x[i] || 0);
 }
@@ -103,14 +121,14 @@ const emailFor = phone => phone.replace(/\D/g, '').slice(-10).replace(/^/, '0') 
 function loginForm() {
   $('#app').innerHTML = `<div class="card center">${emblem('')}<p><b>HAYASM Student Agents</b><br><span class="muted">Created by the ${MOVEMENT} to share election information openly with our members and to help protect every vote.</span></p></div>
   <div class="card"><h2>Log in</h2><input id="ph" inputmode="tel" placeholder="Phone number"><input id="pw" type="password" placeholder="Password"><button onclick="login()">Log in</button></div>
-  <div class="card"><h2>New student agent</h2><input id="nm" placeholder="Full name"><input id="ph2" inputmode="tel" placeholder="Phone number"><input id="pw2" type="password" placeholder="Choose a password (6+ characters)">
-  <label><input type="checkbox" id="pl">I am a student agent. I pledge to report only what I see, stay peaceful and obey the law.</label><br><br><button onclick="signup()">Register</button></div>`;
+  <div class="card"><h2>Apply to be a student agent</h2><p class="muted">Step 1: create your account. Step 2: choose your polling unit and add your voter card.</p><input id="nm" placeholder="Full name"><input id="ph2" inputmode="tel" placeholder="Phone number"><input id="pw2" type="password" placeholder="Choose a password (6+ characters)">
+  <label><input type="checkbox" id="pl">I am a student agent. I pledge to report only what I see, stay peaceful and obey the law.</label><br><br><button onclick="signup()">Create account</button></div>`;
 }
 async function auth(path, body) {
   try {
     const s = await api(path, { method: 'POST', body });
     if (!s.access_token) throw new Error('Turn OFF "Confirm email" in Supabase Authentication settings, then try again.');
-    setSession(s); render();
+    setSession(s); await whoAmI(); go(isAdmin() ? 'admin' : 'agent');
   } catch (e) { toast(e.message) }
 }
 function login() { auth('/auth/v1/token?grant_type=password', { email: emailFor($('#ph').value), password: $('#pw').value }) }
@@ -122,12 +140,12 @@ function signup() {
 }
 function logout() {
   if (load('queue', []).length && !confirm('Some reports are not sent yet. They stay on this phone until you log in again. Log out?')) return;
-  setSession(null); me = null; save('me', null); render();
+  setSession(null); me = null; save('me', null); go('home');
 }
 async function whoAmI() {
   try {
     me = (await api(`/rest/v1/profiles?id=eq.${session.id}&select=*`))[0];
-    if (me) { me.unit = me.unit_id && (await api('/rest/v1/units?id=eq.' + me.unit_id))[0]; me.races = await all('races'); me.cands = await all('candidates', 'select=*&order=id'); save('me', me) }
+    if (me) { me.unit = me.unit_id && (await api('/rest/v1/units?id=eq.' + me.unit_id))[0]; me.app = (await api(`/rest/v1/applications?user_id=eq.${me.id}&select=*`).catch(() => []))[0]; me.races = await all('races'); me.cands = await all('candidates', 'select=*&order=id'); save('me', me) }
   } catch (e) { me = load('me'); if (!me || me.id !== session?.id) throw e }
 }
 
@@ -136,9 +154,11 @@ async function agentPage() {
   if (!session) return loginForm();
   await whoAmI();
   if (view !== 'agent') return;
+  navBar();
   if (!me?.verified || !me.unit) return waiting();
   const order = { SEN: 1, REP: 2, GOV: 3, HOA: 4 };
-  const races = me.races.filter(r => r.lgas.includes(me.unit.lga)).sort((a, b) => order[a.kind] - order[b.kind]);
+  const twoSeats = me.races.filter(r => r.kind === 'HOA' && r.lgas.includes(me.unit.lga)).length > 1;
+  const races = me.races.filter(r => r.lgas.includes(me.unit.lga) && !(twoSeats && r.kind === 'HOA')).sort((a, b) => order[a.kind] - order[b.kind]);
   $('#app').innerHTML = `<p><b>${esc(me.unit.name)}</b>, ${esc(me.unit.ward)}, ${esc(me.unit.lga)}<br><span class="muted">${esc(me.full_name)} · your SMS PIN: <b>${esc(me.sms_pin)}</b> (keep it secret)</span></p>
   <div id="q"></div>
   <div class="card"><h2>Live update</h2>
@@ -152,12 +172,32 @@ async function agentPage() {
   <button class="alt" onclick="logout()">Log out</button>`;
   fields(); showQueue(); flush();
 }
-async function waiting() {
-  $('#app').innerHTML = `<div class="card"><h2>${me?.unit ? 'Waiting for verification' : 'Choose your polling unit'}</h2>
-  <p>${me?.unit ? `Your unit: <b>${esc(me.unit.name)}</b>, ${esc(me.unit.ward)}, ${esc(me.unit.lga)}. The situation room will verify you.` : 'Where you are voting, or where you will be on election day.'}</p>
-  <select id="pl1" onchange="pickWard()"><option value="">1. Local government</option></select><select id="pl2" onchange="pickUnit()"><option value="">2. Ward</option></select><select id="pl3"><option value="">3. Polling unit</option></select>
-  <button onclick="chooseUnit()">${me?.unit ? 'Change my unit' : 'Save my unit'}</button> <button class="alt" onclick="render()">Check again</button> <button class="alt" onclick="logout()">Log out</button></div>`;
-  try { await unitList(); $('#pl1').innerHTML += options(LGAS) } catch { toast('Could not load the polling units. Check your network.') }
+const pickers = `<select id="pl1" onchange="pickWard()"><option value="">1. Local government</option></select><select id="pl2" onchange="pickUnit()"><option value="">2. Ward</option></select><select id="pl3"><option value="">3. Polling unit</option></select>`;
+async function fillPickers() { try { await unitList(); $('#pl1').innerHTML = '<option value="">1. Local government</option>' + options(LGAS) } catch { toast('Could not load the polling units. Check your network.') } }
+function waiting(edit) {
+  const a = me?.app, pending = a?.status === 'pending' && !edit;
+  $('#app').innerHTML = pending ? `<div class="card"><h2>Application received</h2><p>Your unit: <b>${esc(me.unit?.name)}</b>, ${esc(me.unit?.ward)}, ${esc(me.unit?.lga)}.</p><p>The coordinator will check your voter card and approve you.</p><button onclick="render()">Check again</button> <button class="alt" onclick="waiting(true)">Correct my details</button> <button class="alt" onclick="logout()">Log out</button></div>`
+  : `<div class="card"><h2>Apply as a student agent</h2>${a?.status === 'rejected' ? '<p class="urgent">Your last application was not approved. Check your details.</p>' : ''}
+  <p class="muted">Your polling unit</p>${pickers}
+  <input id="vin" autocapitalize="characters" autocomplete="off" maxlength="25" placeholder="VIN (on your voter card)">
+  <label class="muted">Photo of your voter card<input type="file" id="card" accept="image/*"></label>
+  <label><input type="checkbox" id="ok">I allow HAYASM coordinators to use my VIN and card photo only to confirm I am a voter.</label><br><br>
+  <button id="send" onclick="applyNow()">Send application</button> <button class="alt" onclick="logout()">Log out</button></div>`;
+  if (!pending) fillPickers();
+}
+async function applyNow() {
+  const code = $('#pl3').value, vin = $('#vin').value.replace(/\s/g, '').toUpperCase(), file = $('#card').files[0];
+  if (!code) return toast('Choose your polling unit');
+  if (!/^[A-Z0-9]{10,20}$/.test(vin)) return toast('Check your VIN');
+  if (!file) return toast('Add a photo of your voter card');
+  if (!$('#ok').checked) return toast('Tick the box to continue');
+  $('#send').disabled = true; toast('Sending…');
+  try {
+    const path = `${session.id}/${newId()}.jpg`;
+    await api('/storage/v1/object/cards/' + path, { method: 'POST', body: await (await fetch(await shrink(file))).blob(), raw: true, headers: { 'Content-Type': 'image/jpeg' } });
+    await rpc('apply_agent', { p_code: code, p_vin: vin, p_card: path });
+    toast('Application sent'); render();
+  } catch (e) { $('#send').disabled = false; toast(e.message) }
 }
 let list = null;
 async function unitList() {
@@ -286,12 +326,17 @@ async function pane() {
     const done = new Set(reps.map(r => r.unit_id + '/' + r.race_id));
     html = races.map(r => { const m = units.filter(u => r.lgas.includes(u.lga) && !done.has(u.id + '/' + r.id)); return `<div class="card"><h2>${esc(r.title)}</h2><p>${m.length} units have not reported</p>${m.slice(0, 100).map(u => `<div class="item muted">${where(u)}</div>`).join('')}</div>` }).join('');
   } else if (t === 'agents') {
-    const [units, people] = [await unitsBy(), await all('profiles', 'select=*&order=verified,full_name')];
-    html = people.map(p => `<div class="card"><b>${esc(p.full_name)}</b> · 0${esc(p.phone)} ${p.role === 'admin' ? '(admin)' : ''}<br><span class="muted">${p.verified ? 'Verified' : 'NOT verified'} · ${p.pledged_at ? 'pledged' : 'no pledge'} · ${where(units[p.unit_id]) || 'no unit'}</span>
-      <br>${p.unit_id && !p.verified ? `<button onclick="set('profiles','${p.id}',{verified:true})">Verify</button> ` : ''}<button class="alt" onclick="set('profiles','${p.id}',{verified:false})">Block</button></div>`).join('');
+    const [units, people, apps] = [await unitsBy(), await all('profiles', 'select=*&order=full_name'), Object.fromEntries((await all('applications', 'select=*&order=user_id')).map(a => [a.user_id, a]))];
+    const waitingFirst = p => p.role === 'admin' ? 3 : p.verified ? 2 : apps[p.id]?.status === 'pending' ? 0 : 1;
+    people.sort((a, b) => waitingFirst(a) - waitingFirst(b));
+    html = `<p>${people.filter(p => waitingFirst(p) === 0).length} waiting for approval · ${people.filter(p => p.verified && p.role !== 'admin').length} agents</p>` + people.map(p => { const a = apps[p.id]; return `<div class="card"><b>${esc(p.full_name)}</b> · 0${esc(p.phone)}<br><span class="muted">${p.role === 'admin' ? 'Owner / admin' : p.verified ? 'Approved agent' : a?.status === 'pending' ? 'Waiting for approval' : a?.status === 'rejected' ? 'Removed or rejected' : 'Has not applied'}<br>${where(units[p.unit_id]) || 'No polling unit'}${a ? '<br>VIN: ' + esc(a.vin) : ''}</span>${p.role === 'admin' ? '' : `<br>
+      ${a?.card_path ? `<button class="alt" onclick="photo('${esc(a.card_path)}','cards')">View voter card</button> <button class="alt" onclick="dropCard('${p.id}','${esc(a.card_path)}')">Delete card photo</button> ` : ''}
+      ${p.verified ? `<button class="bad" onclick="decide('${p.id}',false)">Remove agent</button>` : `<button onclick="decide('${p.id}',true)">Approve</button> <button class="bad" onclick="decide('${p.id}',false)">Reject</button>`} <button class="alt" onclick="moveAgent('${p.id}')">Assign unit</button><div id="m${p.id}"></div>`}</div>` }).join('');
   } else {
     const [races, cands, secret, units] = [await all('races', 'select=*&order=id'), await all('candidates', 'select=*&order=id'), await api('/rest/v1/settings?key=eq.sms_secret'), await all('units', 'select=id')];
-    html = `<div class="card"><h2>Candidates</h2>${cands.map(c => `<div class="item">${esc(races.find(r => r.id === c.race_id)?.title)}: <b>${esc(c.party)}</b> ${esc(c.name)} ${c.photo ? '(has picture)' : ''}<br><label class="muted">Picture<input type="file" accept="image/*" onchange="setPhoto(${c.id}, this.files[0])"></label><button class="alt" onclick="removeCand(${c.id})">Remove</button></div>`).join('')}
+    if (!races.some(r => r.id === setupSeat)) setupSeat = (races.find(r => r.kind === 'GOV') || races[0])?.id;
+    html = `<div class="card"><h2>Party logos</h2><p class="muted">Upload each official logo once. It shows on every seat.</p>${['APM', 'APC', 'PDP', 'PRP'].map(k => `<label class="item"><b class="party">${partyLogo(k)}${k}</b><input type="file" accept="image/*" onchange="setLogo('${k}', this.files[0])"></label>`).join('')}</div>
+    <div class="card"><h2>Candidates</h2><select onchange="setupSeat=+this.value;pane()">${races.map(r => `<option value="${r.id}"${r.id === setupSeat ? ' selected' : ''}>${esc(r.title)}</option>`).join('')}</select>${cands.filter(c => c.race_id === setupSeat).map(c => `<div class="item"><b>${esc(c.party)}</b> ${esc(c.name)} ${c.photo ? '(has picture)' : ''}<br><label class="muted">Picture<input type="file" accept="image/*" onchange="setPhoto(${c.id}, this.files[0])"></label><button class="alt" onclick="removeCand(${c.id})">Remove</button></div>`).join('')}
       <select id="cr">${races.map(r => `<option value="${r.id}">${esc(r.title)}</option>`).join('')}</select><input id="cp" placeholder="Party, e.g. ABC"><input id="cn" placeholder="Candidate name"><button onclick="addCand()">Add candidate</button></div>
     <div class="card"><h2>Add a seat</h2><p class="muted">For example a State Assembly seat.</p><select id="sk"><option value="HOA">State Assembly</option><option value="REP">House of Reps</option><option value="SEN">Senate</option><option value="GOV">Governor</option></select><input id="st" placeholder="Seat name"><input id="sl" placeholder="Local governments, separated by commas"><button onclick="addSeat()">Add seat</button></div>
     <div class="card"><h2>Polling units (${units.length})</h2><button onclick="loadBauchi()">Load all Bauchi polling units</button><p class="muted">Or add units yourself, one per line: code, LGA, ward, unit name</p><textarea id="csv" rows="6" placeholder="05-02-01-001,Bauchi,Ward name,Unit name"></textarea><button onclick="importUnits()">Add units</button> <button class="bad" onclick="clearSample()">Delete all sample data</button></div>
@@ -301,11 +346,21 @@ async function pane() {
 }
 async function act(fn, ok = 'Done') { try { await fn(); toast(ok); await pane() } catch (e) { toast(e.message) } }
 const set = (table, id, body) => act(() => api(`/rest/v1/${table}?id=eq.${id}`, { method: 'PATCH', body }));
-async function photo(path) {
+async function photo(path, bucket = 'sheets') {
   const w = window.open('', '_blank');
-  try { const r = await api('/storage/v1/object/sign/sheets/' + path, { method: 'POST', body: { expiresIn: 600 } }); const url = CONFIG.url + '/storage/v1' + r.signedURL; w ? w.location = url : location.href = url }
+  try { const r = await api(`/storage/v1/object/sign/${bucket}/` + path, { method: 'POST', body: { expiresIn: 600 } }); const url = CONFIG.url + '/storage/v1' + r.signedURL; w ? w.location = url : location.href = url }
   catch (e) { w?.close(); toast(e.message) }
 }
+const decide = (id, ok) => (ok || confirm('Remove or reject this person?')) && act(() => rpc('decide_agent', { p_user: id, p_approve: ok }));
+const dropCard = (id, path) => confirm('Delete this voter card photo for good?') && act(async () => {
+  await api('/storage/v1/object/cards/' + path, { method: 'DELETE' });
+  await api('/rest/v1/applications?user_id=eq.' + id, { method: 'PATCH', body: { card_path: null } });
+});
+function moveAgent(id) {
+  document.querySelectorAll('[id^=m]').forEach(e => { if (e.id !== 'main') e.innerHTML = '' });
+  $('#m' + id).innerHTML = pickers + `<button onclick="saveMove('${id}')">Save unit</button>`; fillPickers();
+}
+const saveMove = id => $('#pl3').value ? act(() => rpc('assign_unit', { p_user: id, p_code: $('#pl3').value })) : toast('Choose a polling unit');
 const addCand = () => act(() => api('/rest/v1/candidates', { method: 'POST', body: { race_id: +$('#cr').value, party: $('#cp').value.trim().toUpperCase(), name: $('#cn').value.trim() } }));
 const removeCand = id => confirm('Remove this candidate?') && act(() => api('/rest/v1/candidates?id=eq.' + id, { method: 'DELETE' }));
 const LGAS = ['Alkaleri','Bauchi','Bogoro','Dambam','Darazo','Dass','Gamawa','Ganjuwa','Giade','Itas/Gadau',"Jama'are",'Katagum','Kirfi','Misau','Ningi','Shira','Tafawa Balewa','Toro','Warji','Zaki'];
@@ -322,6 +377,19 @@ function cropFace(file) {   // small square picture, about 30 KB
     img.onerror = () => no(new Error('Could not read that picture'));
     img.src = URL.createObjectURL(file);
   });
+}
+let setupSeat = null;
+function setLogo(party, file) {
+  if (!file) return;
+  const img = new Image();
+  img.onerror = () => toast('Could not read that picture');
+  img.onload = () => {
+    const k = Math.min(1, 300 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = img.width * k; c.height = img.height * k; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(img.src);
+    c.toBlob(b => act(() => api(`/storage/v1/object/faces/party-${party}.png`, { method: 'POST', body: b, raw: true, headers: { 'Content-Type': 'image/png', 'x-upsert': 'true' } }), 'Logo saved'), 'image/png');
+  };
+  img.src = URL.createObjectURL(file);
 }
 function setPhoto(id, file) {
   if (!file) return;
@@ -356,4 +424,6 @@ const net = () => $('#net').textContent = navigator.onLine ? '' : 'You are offli
 addEventListener('online', () => { net(); flush() }); addEventListener('offline', net); net();
 setInterval(flush, 20000);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-go('home');
+me = session && load('me', null);
+go(isAdmin() ? 'admin' : 'home');   // the owner stays logged in and lands in the room
+if (session) whoAmI().then(() => { navBar(); if (view === 'home') go(isAdmin() ? 'admin' : 'home') }).catch(() => {});
